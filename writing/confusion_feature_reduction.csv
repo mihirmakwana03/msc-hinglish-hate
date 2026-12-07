@@ -1,0 +1,4 @@
+setting,n_features,train_acc,test_acc,gap,macro_f1,true_not,false_hate,missed_hate,true_hate,hate_recall,not_recall
+"full, 47,734 features",47734,0.944,0.644,0.301,0.621,406,177,149,183,0.551,0.696
+"5,000 cap",10000,0.888,0.655,0.233,0.633,411,172,144,188,0.566,0.705
+"500 cap, 1,163 features",1000,0.749,0.654,0.096,0.637,398,185,132,200,0.602,0.683

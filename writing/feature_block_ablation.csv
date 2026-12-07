@@ -1,0 +1,4 @@
+features,n,macro_f1
+word + char (full),47734,0.6212
+word only,10564,0.6239
+char only,37170,0.622
