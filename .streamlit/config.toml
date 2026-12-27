@@ -1,0 +1,12 @@
+# Large, dark text on white, so the demo can be read on a projector.
+[theme]
+base = "light"
+primaryColor = "#257de0"
+textColor = "#191919"
+baseFontSize = 18
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"   # hides the Deploy button

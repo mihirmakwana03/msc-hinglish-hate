@@ -1,152 +1,106 @@
-# Hinglish Hate Speech Detection — MSc Dissertation
+# Hinglish hate speech detection
 
-Benchmarking transformer and statistical models on hate speech classification in romanized Hindi-English (Hinglish) text.
+MSc Artificial Intelligence dissertation, Kingston University London.
+**Mihir Makwana (K2558056).** Supervisor: Dr Gordon Hunter.
 
-## Overview
+The project asks two questions about classifiers that detect hate speech in romanised Hindi-English
+(Hinglish):
 
-This repository contains the dissertation work evaluating pretrained language models on the task of classifying hate speech in transliterated (romanized) Indian-language text. The study compares:
+1. **Do they generalise?** What happens when a model trained on one corpus is tested on another?
+2. **Can they be dodged?** What happens when someone respells a post on purpose?
 
-- **Statistical baseline:** TF-IDF + Logistic Regression (with character, word, and lexicon features)
-- **Multilingual encoders:** XLM-RoBERTa, MuRIL
-- **Indian-language specialists:** IndicBERT v1 (`ai4bharat/indic-bert`)
+Three families of classifier are compared: a statistical baseline, three transformer encoders
+(XLM-RoBERTa, MuRIL and IndicBERT) and a small language model fine-tuned with LoRA.
 
-Evaluation uses both within-dataset (5-fold CV, single-split) and cross-dataset (HASOC 2022) protocols to measure generalization.
+## Results so far
 
----
+Macro-F1, except where the column says AUC. The transformers are the mean and standard deviation over
+three seeds. The AUC column uses the seed-42 runs.
 
-## Project Structure
+| Model | Own test set (Bohra 2018) | HASOC 2022 | AUC on HASOC 2022 | Every word respelt | Character noise |
+|---|---|---|---|---|---|
+| TF-IDF, lexicon and logistic regression | 0.642 | 0.435 | 0.518 | 0.594 | 0.480 |
+| XLM-RoBERTa | 0.654 ± 0.010 | 0.410 ± 0.057 | 0.518 | 0.641 ± 0.017 | 0.632 ± 0.031 |
+| MuRIL | 0.660 ± 0.010 | 0.378 ± 0.032 | 0.496 | 0.607 ± 0.020 | 0.544 ± 0.028 |
+| IndicBERT v1 | 0.656 ± 0.015 | 0.411 ± 0.036 | 0.518 | 0.589 ± 0.013 | 0.570 ± 0.008 |
 
-```
-data/
-  hate_speech.tsv              # Bohra 2018 (primary within-dataset corpus)
-  hinglish_slur_lexicon.csv    # Custom lexicon for feature engineering
-  hate_lexicon.txt
-  HASOC-2022-main/             # Annotated hate speech corpus
-  data-20220220T075606Z-001/   # Additional training data
-  test-20220220T075607Z-001/   # Test sets
+Three things stand out:
 
-notebooks/
-  01_data_exploration.ipynb    # Schema, distribution, language profiles
-  02_baseline.ipynb            # Statistical baseline (TF-IDF + LogReg)
-  03_data_quality.ipynb        # Cleaning, annotation agreement, edge cases
-  04_lexicon.ipynb             # Custom lexicon development
-  05_features.ipynb            # Feature matrix construction
-  06_baseline_model.ipynb      # Statistical model evaluation
-  07_cross_validation.ipynb    # 5-fold CV for statistical model
-  08_transformer_baseline_*.ipynb  # Model training for XLM-R, MuRIL, IndicBERT
-  10_results_consolidation.ipynb   # Results synthesis
+- **On their own test set the models tie.** The three transformers are closer together than the spread
+  between seeds, and the baseline's 95% bootstrap interval (0.610 to 0.674) covers all of them.
+- **None of them transfers to HASOC 2022.** An AUC of 0.5 is guessing, and a coin toss scores macro-F1
+  0.500 there. The same baseline does transfer between HASOC 2021 and 2022 (AUC 0.65 and 0.67), which
+  points to the difference between the corpora and not to the method. See notebook 26.
+- **Respelling works mostly one way.** A single random respelling gets 44% of the hate posts that the
+  baseline catches past it. Training on respelt copies cuts that to 23%.
 
-notebooks/hinglish_hate/       # Shared pipeline library
-  loaders.py                   # Dataset loading (Bohra, HASOC 2021/22)
-  preprocessing.py             # Text normalization, cleaning
-  features.py                  # Feature extraction (lexicon, ngrams, etc.)
-  baseline.py                  # Statistical model definition and evaluation
-  variants.py                  # Model variants and ablations
-  make_fixtures.py             # Synthetic test data for CI
+With five-fold cross-validation the baseline scores 0.657 ± 0.005. Notebook 24 adds the language model
+to `writing/llm_results.csv` and to the shared tables.
 
-writing/
-  master_results_table.csv     # Consolidated results (see below)
-  sample_posts_for_reading.csv # Annotated examples for discussion
-  all_results.csv
+## Quick start
 
-MODEL_CITATIONS.md             # Pretrained model and dataset sources (Harvard style)
-```
-
----
-
-## Results Summary
-
-The main results table ([writing/master_results_table.csv](writing/master_results_table.csv)) tracks:
-
-| Metric | Description |
-|--------|-------------|
-| `family` | Model type (statistical, transformer) |
-| `model` | Model identifier or checkpoint |
-| `within_macro_f1` | Macro-averaged F1 on hold-out test set (Bohra 2018) |
-| `within_hate_f1` | Class-specific F1 for hate speech (primary metric) |
-| `accuracy` | Test accuracy |
-| `cross_h22_macro_f1` | Macro F1 on HASOC 2022 cross-dataset test |
-| `cross_h22_hate_f1` | Hate class F1 on HASOC 2022 |
-| `degenerate` | Flags training failures (e.g., collapsed loss) |
-| `note` | Configuration, best result markers, ablations |
-
-**Best results to date:**
-- Statistical: TF-IDF word+char+lexicon + LogReg (macro F1: 0.657, within-dataset; 0.567 hate F1)
-- XLM-RoBERTa: 3 epochs, lr=2e-05 (macro F1: 0.665, within-dataset; 0.565 hate F1; 0.448 cross-dataset)
-- MuRIL: 6 epochs, lr=2e-05 (macro F1: 0.665, within-dataset; 0.543 hate F1; 0.385 cross-dataset)
-- **IndicBERT: pending** (see below)
-
----
-
-## Running the Pipeline Locally
-
-### Prerequisites
-
-- Python 3.9+
-- PyTorch 2.0+
-- Hugging Face `transformers` library
-- Jupyter (for notebooks)
-
-Install dependencies:
 ```bash
-pip install -r requirements.txt  # if available, or:
-pip install torch transformers pandas pyarrow scikit-learn jupyter
+pip install -r requirements.txt
+streamlit run app/streamlit_app.py      # the demo, no GPU needed
+python -m pytest                        # the tests, under a minute
 ```
 
-### Quick Start (Statistical Baseline)
+The demo takes one post and shows the prediction, a SHAP explanation and a fragility flag.
+See [app/README.md](app/README.md).
 
-1. Copy `hinglish_hate/` and `notebooks/02_baseline.ipynb` to the same directory
-2. Place datasets at a path (e.g., `./data/`) with:
-   - `hate_speech.tsv`
-   - `final.csv` (HASOC 2022)
-   - HASOC 2021 thread folders
-3. Update `DATA_ROOT` in the notebook
-4. Run all cells
-   - Cell 6: within-dataset macro-F1
-   - Cell 7: cross-dataset results
+## Where things are
 
-### Transformer Models (Colab Recommended)
+```
+app/                          The Streamlit demo
+data/                         Corpora, the frozen train/test split and the slur lexicon
+notebooks/                    The experiments, numbered in the order they were run
+notebooks/hinglish_hate/      The code the notebooks and the demo share
+tests/                        Unit tests
+writing/                      Every results table (CSV)
+writing/figures/              Every figure
+writing/probabilities/        Each model's probability for every test post
+models/                       Saved models. Not in git, created by notebooks 24 and 25
+defence_log.md                What went wrong during the project and what was learnt
+MODEL_CITATIONS.md            Sources for every model, dataset and library
+```
 
-For training transformer models on GPU:
-1. Upload `hinglish_hate/`, `08_transformer_baseline_*.ipynb`, and datasets to Google Drive
-2. Open notebook in Colab, mount Drive
-3. Set `DATA_ROOT` and `CHECKPOINT_DIR`
-4. Run training cells
+| Notebooks | What they do | GPU |
+|---|---|---|
+| 01 to 07 | Explore the data, build the lexicon, features and baseline, cross-validate | No |
+| 08, 09, 13 | Fine-tune the three encoders: epochs, learning rate, three seeds | Yes |
+| 10 | The two adversarial attacks | No |
+| 11, 12, 15 | Collect results, analyse errors, build report tables | No |
+| 14 | Save every model's probabilities. Confusion matrices and the confidence score | Yes |
+| 16 to 21 | Why scores are limited: English control, learning curves, label noise, model capacity | No (18 and 20 have an optional GPU part) |
+| 22, 23 | Bootstrap intervals, the defence on the baseline, feature importance | No |
+| 24 | Llama-3.2-3B (or Phi-3-mini) fine-tuned with LoRA | Yes |
+| 25 | Adversarial fine-tuning on XLM-RoBERTa and MuRIL | Yes |
+| 26 | Final checks: transfer between all three corpora, how each was sampled, HateCheckHIn, the demo's flag | No |
 
----
+| Module in `hinglish_hate` | Job |
+|---|---|
+| `loaders.py`, `preprocessing.py` | Read each corpus into one format, clean text, detect script |
+| `features.py`, `baseline.py` | TF-IDF and lexicon features, logistic regression, metrics |
+| `variants.py`, `attack.py` | Hindi respelling rules, and the two attacks |
+| `neural.py` | One interface for the encoders and the LoRA language model |
+| `evaluation.py` | Rebuild the shared results tables, including AUC, from saved probabilities |
+| `explain.py`, `fragility.py` | SHAP explanation and fragility flag |
+| `hatecheck.py` | The Roman-script part of HateCheckHIn |
 
-## Reproducibility Notes
+## Reproducing the results
 
-- **Random seeds:** Set in each notebook (affects train/test split, model initialization)
-- **Cross-dataset:** Uses same 915 test rows across all transformer runs for comparability
-- **Degenerate runs:** Marked explicitly (e.g., loss collapsed to ln(2), predicting all hate)
-- **Lexicon:** Custom slur list in `data/hinglish_slur_lexicon.csv` used for both statistical and transformer featurization
-- **Tokenization:** Transformers use model-specific tokenizers (SentencePiece for XLM-R, native for others)
-- **Hardware:** the multi-seed runs were completed on both Colab and the university RTX 3090. Identical seeds are not guaranteed to reproduce bit-for-bit across GPUs because cuDNN may select different kernels.
+- **The split is frozen.** `data/splits/` holds 3,659 training and 915 test posts. Load it, never
+  recreate it.
+- **Seeds.** Single runs use 42. Repeated runs use 42, 1337 and 2024.
+- **Hardware changes results slightly.** The same seed on another GPU can move macro-F1 by about 0.015,
+  which is inside the spread between seeds.
+- **Known limit.** The encoders' epochs were chosen on the test set, so their own-test scores are
+  slightly flattering. The language model's settings are chosen on held-out training posts instead.
+- **Finding the project.** Notebooks 14 and 24 to 26 look for the project folder in the environment
+  variable `HINGLISH_HATE_ROOT`, then on the lab drive, next to the notebook, and in Google Drive.
 
----
+## Data and ethics
 
-## Pending Work
-
-- **IndicBERT results:** use v1 only for comparison with the epoch sweep:
-  - Model: `ai4bharat/indic-bert`
-  - Protocol: single split (to match XLM-R/MuRIL)
-  - Note: v1 (ALBERT-based), not v2
-
----
-
-## References
-
-Full citations (Harvard style) in [MODEL_CITATIONS.md](MODEL_CITATIONS.md).
-
-**Key papers:**
-- Bohra et al. (2018) — Primary hate speech corpus
-- Khanuja et al. (2021) — MuRIL model
-- Kakwani et al. (2020) — IndicBERT model
-- Conneau et al. (2020) — XLM-RoBERTa model
-
----
-
-## License & Attribution
-
-Datasets sourced from published corpora (Bohra 2018, HASOC shared tasks). Models from Hugging Face Hub. See `MODEL_CITATIONS.md` for full attribution.
+The corpora contain real social media posts, some of them very offensive. They are used under their
+authors' terms and must not be redistributed, so keep this repository private. No personal data
+was collected. The demo stars out offensive words by default.

@@ -2,13 +2,13 @@ family,model,protocol,epochs,lr,within_macro_f1,within_hate_f1,accuracy,cross_h2
 statistical,TF-IDF word-only + LogReg,5-fold CV,,,0.622,,,,,no,ablation: word n-grams only
 statistical,TF-IDF word+char+lexicon + LogReg,5-fold CV,,,0.657,0.567,0.68,,,no,LOCKED BASELINE (default C=1.0)
 statistical,TF-IDF word+char+lexicon + LogReg,5-fold CV,,,0.654,,,,,no,tuned C=0.1; CV score lower than default
-statistical,TF-IDF word+char+lexicon + LogReg,single split,,,0.642,0.555,0.663,0.51,0.486,no,same 915 test rows as transformers
+statistical,TF-IDF word+char+lexicon + LogReg,single split,,,0.642,0.555,0.663,0.435,0.242,no,same 915 test rows as transformers; cross scores corrected 26 Dec 2026
 transformer,xlm-roberta-base,single split,3.0,2e-05,0.665,0.565,0.694,0.448,0.26,no,BEST XLM-R
 transformer,xlm-roberta-base,single split,6.0,3e-05,0.312,0.531,0.381,0.401,0.673,YES,DEGENERATE: loss flat at ln(2); predicted hate for 874/915
 transformer,xlm-roberta-base,single split,6.0,2e-05,0.59,0.408,0.67,0.46,0.341,no,
 transformer,xlm-roberta-base,single split,20.0,2e-05,0.632,0.533,0.659,0.42,0.187,no,"overfitting: train loss fell to ~0.40, test F1 did not improve"
 transformer,google/muril-base-cased,single split,6.0,2e-05,0.665,0.543,0.709,0.385,0.118,no,BEST MuRIL
 transformer,google/muril-base-cased,single split,20.0,2e-05,0.637,0.504,0.686,0.387,0.12,no,overfitting; cross-dataset unchanged vs 6 epochs
-transformer,ai4bharat/indic-bert,single split,3.0,2e-05,0.538,0.466,0.55,0.511,0.467,no,BEST cross-dataset of any transformer - matches the TF-IDF baseline
+transformer,ai4bharat/indic-bert,single split,3.0,2e-05,0.538,0.466,0.55,0.511,0.467,no,BEST cross-dataset of any transformer - but a coin toss scores 0.500 there
 transformer,ai4bharat/indic-bert,single split,6.0,2e-05,0.64,0.537,0.669,0.474,0.396,no,best IndicBERT within-dataset
 transformer,ai4bharat/indic-bert,single split,20.0,2e-05,0.605,0.482,0.643,0.389,0.142,no,overfitting; cross-dataset falls monotonically with epochs

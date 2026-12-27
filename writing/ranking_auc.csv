@@ -1,0 +1,9 @@
+model,split,auc,auc_lo,auc_hi,says_hate,true_hate_rate
+TF-IDF + LogReg,within,0.7056,0.6681,0.7397,0.393,0.363
+TF-IDF + LogReg,cross,0.5176,0.502,0.5337,0.145,0.513
+XLM-RoBERTa,within,0.7198,0.6817,0.7547,0.341,0.363
+XLM-RoBERTa,cross,0.5177,0.499,0.5342,0.233,0.513
+MuRIL,within,0.7079,0.6704,0.7419,0.286,0.363
+MuRIL,cross,0.4956,0.4791,0.5117,0.028,0.513
+IndicBERT v1,within,0.7125,0.6788,0.7465,0.344,0.363
+IndicBERT v1,cross,0.5178,0.5015,0.5358,0.038,0.513

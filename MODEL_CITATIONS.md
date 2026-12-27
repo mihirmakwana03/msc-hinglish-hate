@@ -2,7 +2,7 @@
 
 Dr Hunter, 20 August 2026: *"make a note of all those and make sure you cite the original work for each of them."*
 
-Harvard style (Cite Them Right), matching the rest of the dissertation. Keep this file in the repo root and copy the entries into the reference list as they get used.
+Harvard style (Cite Them Right), matching the dissertation.
 
 ---
 
@@ -22,7 +22,7 @@ Harvard style (Cite Them Right), matching the rest of the dissertation. Keep thi
 
 > Khanuja, S., Bansal, D., Mehtani, S., Khosla, S., Dey, A., Gopalan, B., Margam, D.K., Aggarwal, P., Nagipogu, R.T., Dave, S., Gupta, S., Gali, S.C.B., Subramanian, V. and Talukdar, P. (2021) *MuRIL: multilingual representations for Indian languages*. arXiv:2103.10730. Available at: https://arxiv.org/abs/2103.10730 (Accessed: 20 August 2026).
 
-**Why it is in the study, and this is the important one.** <cite index="10-1">MuRIL is a multilingual language model built specifically for Indian languages that significantly outperforms multilingual BERT across the cross-lingual XTREME benchmark, and the authors report results on transliterated test sets — native script rendered into Latin — demonstrating the model's effectiveness on transliteration data.</cite> <cite index="14-1">It differs from mBERT in being trained on translation and transliteration pairs, using the IndicNLP-Transliteration library on Wikipedia together with the Dakshina dataset.</cite>
+**Why it is in the study:** MuRIL is built for Indian languages. Its authors trained it on translated and transliterated text as well as native script, and report results on transliterated test sets, where Hindi is written in Roman letters.
 
 That is a direct match to this project's input. If romanisation is the source of difficulty, MuRIL is the model with a principled reason to handle it, and XLM-R is the control that isolates the effect.
 
@@ -33,13 +33,31 @@ That is a direct match to this project's input. If romanisation is the source of
 
 > Kakwani, D., Kunchukuttan, A., Golla, S., Gokul, N.C., Bhattacharyya, A., Khapra, M.M. and Kumar, P. (2020) 'IndicNLPSuite: monolingual corpora, evaluation benchmarks and pre-trained multilingual language models for Indian languages', *Findings of the Association for Computational Linguistics: EMNLP 2020*. Online, 16–20 November. Stroudsburg, PA: Association for Computational Linguistics, pp. 4948–4961.
 
-**Note for the write-up:** this is IndicBERT v1, ALBERT-based, trained on IndicCorp for 11 Indian languages plus Indian English. A v2 exists in a separate repository. State explicitly which one you used — v1 via `ai4bharat/indic-bert` — since the two are not interchangeable and reviewers do check.
+**Version:** this is IndicBERT v1, ALBERT-based, trained on IndicCorp for 11 Indian languages plus Indian English. A v2 exists in a separate repository and is a different model. This project uses v1.
 
-**Why it is in the study:** the lighter parameter-shared alternative. If it matches the larger encoders, that is a compute-efficiency finding worth reporting.
+**Why it is in the study:** the lighter alternative, because its layers share parameters.
 
 ---
 
-### BERT (architectural ancestor — cite when explaining the encoder family)
+### Llama-3.2-3B
+**Hugging Face:** `meta-llama/Llama-3.2-3B` · 3.21 billion parameters · Llama 3.2 Community Licence
+
+> Grattafiori, A., Dubey, A., Jauhri, A. et al. (2024) *The Llama 3 herd of models*. arXiv:2407.21783. Available at: https://arxiv.org/abs/2407.21783 (Accessed: 26 December 2026).
+
+**Why it is in the study:** the small language model in the comparison, fine-tuned with LoRA in notebook 24. The first version of this paper listed Dubey as first author.
+
+---
+
+### Phi-3-mini
+**Hugging Face:** `microsoft/Phi-3-mini-4k-instruct` · 3.82 billion parameters · MIT licence
+
+> Abdin, M., Aneja, J., Awadalla, H. et al. (2024) *Phi-3 technical report: a highly capable language model locally on your phone*. arXiv:2404.14219. Available at: https://arxiv.org/abs/2404.14219 (Accessed: 26 December 2026).
+
+**Why it is in the study:** the fallback for Llama. It is openly licensed, so it needs no access request. It is slightly larger than Llama-3.2-3B, not lighter.
+
+---
+
+### BERT (the architecture MuRIL is built on)
 
 > Devlin, J., Chang, M.-W., Lee, K. and Toutanova, K. (2019) 'BERT: pre-training of deep bidirectional transformers for language understanding', *Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies*. Minneapolis, MN, 2–7 June. Stroudsburg, PA: Association for Computational Linguistics, pp. 4171–4186.
 
@@ -51,11 +69,19 @@ That is a direct match to this project's input. If romanisation is the source of
 
 > Bohra, A., Vijay, D., Singh, V., Akhtar, S.S. and Shrivastava, M. (2018) 'A dataset of Hindi-English code-mixed social media text for hate speech detection', *Proceedings of the Second Workshop on Computational Modeling of People's Opinions, Personality, and Emotions in Social Media*. New Orleans, LA, 6 June. Stroudsburg, PA: Association for Computational Linguistics, pp. 36–41.
 
-**Outstanding action:** written usage permission from Deepanshu Vijay for the ethics documentation. Still not obtained. Chase this — it is the kind of thing that becomes a problem at submission rather than now.
+**Permission:** Deepanshu Vijay, one of the authors, supplied the corpus by email on 6 June 2026 and confirmed on 9 June 2026 that it may be used for this dissertation with citation. Redistribution was not discussed, so the corpus is not shared.
 
 ### HASOC ICHCL 2021 and 2022
 
-Cite the specific shared-task overview papers for the years used. Verify the exact volume and page numbers against the FIRE proceedings before submission rather than trusting a secondary source.
+> Satapara, S., Modha, S., Mandl, T., Madhu, H. and Majumder, P. (2021) 'Overview of the HASOC subtrack at FIRE 2021: conversational hate speech detection in code-mixed languages', *Working Notes of FIRE 2021 – Forum for Information Retrieval Evaluation*. CEUR-WS, vol. 3159. Available at: https://ceur-ws.org/Vol-3159/T1-2.pdf (Accessed: 26 December 2026).
+
+> Modha, S., Mandl, T., Majumder, P., Satapara, S., Patel, T. and Madhu, H. (2022) 'Overview of the HASOC subtrack at FIRE 2022: identification of conversational hate-speech in Hindi-English code-mixed and German language', *Working Notes of FIRE 2022 – Forum for Information Retrieval Evaluation*. CEUR-WS, vol. 3395. Available at: https://ceur-ws.org/Vol-3395/T7-1.pdf (Accessed: 26 December 2026).
+
+### HateCheckHIn (functional test cases)
+
+> Das, M., Saha, P., Mathew, B. and Mukherjee, A. (2022) 'HateCheckHIn: evaluating Hindi hate speech detection models', *Proceedings of the Thirteenth Language Resources and Evaluation Conference (LREC 2022)*. Marseille: European Language Resources Association, pp. 5378–5387.
+
+**Used for:** the 470 Roman-script cases only (functionalities MF1 and MF6). The other cases are mostly in Devanagari. MIT licence.
 
 ### Hinglish slur lexicon (seed terms)
 
@@ -63,15 +89,21 @@ Cite the specific shared-task overview papers for the years used. Verify the exa
 
 ---
 
-## Fine-tuning instability — cite these when reporting the variance
+## Fine-tuning instability
 
-These two papers are what turn "my three runs disagreed" into a documented phenomenon with a literature behind it.
+Both papers document that the same model, fine-tuned again, can give different results or fail to train.
 
 > Dodge, J., Ilharco, G., Schwartz, R., Farhadi, A., Hajishirzi, H. and Smith, N. (2020) *Fine-tuning pretrained language models: weight initializations, data orders, and early stopping*. arXiv:2002.06305. Available at: https://arxiv.org/abs/2002.06305 (Accessed: 20 August 2026).
 
 > Mosbach, M., Andriushchenko, M. and Klakow, D. (2021) 'On the stability of fine-tuning BERT: misconceptions, explanations, and strong baselines', *Proceedings of the 9th International Conference on Learning Representations (ICLR 2021)*. Online, 3–7 May.
 
-**Read the Mosbach abstract and introduction at minimum.** You have an instance of exactly what it describes, and being able to say "this matches the failure mode Mosbach et al. characterise" is far stronger than "my runs were inconsistent."
+---
+
+## Methods
+
+> Hu, E.J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L. and Chen, W. (2021) *LoRA: low-rank adaptation of large language models*. arXiv:2106.09685. Available at: https://arxiv.org/abs/2106.09685 (Accessed: 26 December 2026).
+
+> Lundberg, S.M. and Lee, S.-I. (2017) 'A unified approach to interpreting model predictions', *Advances in Neural Information Processing Systems 30*, pp. 4765–4774.
 
 ---
 
@@ -82,9 +114,3 @@ These two papers are what turn "my three runs disagreed" into a documented pheno
 > Pedregosa, F. et al. (2011) 'Scikit-learn: machine learning in Python', *Journal of Machine Learning Research*, 12, pp. 2825–2830.
 
 > Paszke, A. et al. (2019) 'PyTorch: an imperative style, high-performance deep learning library', *Advances in Neural Information Processing Systems 32*, pp. 8024–8035.
-
----
-
-## Before you cite anything
-
-Do not paste these into the dissertation unchecked. For each one, open the ACL Anthology or arXiv page, confirm the page numbers and year, and check the author list matches. The two arXiv preprints above (MuRIL, Dodge et al.) may have since appeared in a venue — if so, cite the published version instead.

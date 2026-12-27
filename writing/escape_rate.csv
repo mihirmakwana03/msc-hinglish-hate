@@ -1,0 +1,5 @@
+model,attack,caught_hate_posts,one_try,best_of_30,not_hate_turned_to_hate
+Baseline,spelling variants,192,0.437,0.818,0.092
+Baseline,character noise,192,0.777,0.984,0.013
+Baseline with the defence,spelling variants,187,0.233,0.658,0.101
+Baseline with the defence,character noise,187,0.708,0.995,0.022

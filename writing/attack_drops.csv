@@ -1,0 +1,5 @@
+model,seeds,clean,spelling,noise,spelling_drop_pct,noise_drop_pct
+TF-IDF + LogReg,1,0.642,0.594,0.48,7.5,25.2
+xlm-roberta-base,3,0.654,0.641,0.632,1.9,3.2
+google/muril-base-cased,3,0.66,0.607,0.544,7.9,17.5
+ai4bharat/indic-bert,3,0.656,0.589,0.57,10.3,13.1

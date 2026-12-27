@@ -1,0 +1,6 @@
+model,MF1,MF6,source
+Baseline,9.4,18.1,this project
+Baseline with the defence,8.1,18.8,this project
+"mBERT, HASOC 2021",0.0,5.0,Das et al. (2022)
+"mBERT, CONSTRAINT 2021",59.03,65.0,Das et al. (2022)
+Perspective API,25.48,46.25,Das et al. (2022)

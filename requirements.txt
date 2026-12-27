@@ -1,0 +1,25 @@
+# Written for Python 3.13. Install torch first, for your own GPU: https://pytorch.org
+# Then:  pip install -r requirements.txt
+
+# Baseline, notebooks 01-07, 10-12, 15-23 and 26
+pandas>=2.2
+numpy>=2.0
+scikit-learn>=1.5
+pyarrow
+matplotlib
+openpyxl
+jupyter
+
+# Demo
+streamlit>=1.51
+shap>=0.48
+
+# Transformers and the LLM: notebooks 08, 09, 13, 14, 24 and 25
+torch>=2.6
+transformers>=5.0
+peft>=0.18
+sentencepiece
+protobuf
+
+# Tests
+pytest
